@@ -17,6 +17,9 @@ sudo_users = [123456789, 123456789]                                 # optional
 # You can also add multiple chats in the format of a list of lists
 # Atleast one chat must be added
 
+
+
+## EXAMPLES fro chats
 [[chats]]
 from = -100123456789        # required
 to = 123456789              # required
