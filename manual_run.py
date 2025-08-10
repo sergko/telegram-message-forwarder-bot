@@ -65,13 +65,41 @@ async def main():
                         print(f"Caption: {message.caption}")
                     print("-" * 20)
 
+                    # Apply replacement rules from config
+                    chat_config = chats_map.get(chat_id)
+                    caption = message.caption
+                    text = message.text
+
+                    if chat_config and chat_config.get("replace"):
+                        for old, new in chat_config["replace"].items():
+                            if caption:
+                                caption = caption.replace(old, new)
+                            if text:
+                                text = text.replace(old, new)
+
+                    # Forward the message to all configured destinations
+                    if chat_config:
+                        for destination in chat_config.get("to", []):
+                            logging.info(f"    -> Forwarding message {message.id} to {destination}")
+                            
+                            # Handle different message types correctly
+                            if message.text:
+                                # It's a text message, use send_message
+                                await app.send_message(destination, text=text)
+                            elif message.poll:
+                                # Polls must be forwarded as-is
+                                await message.forward(destination)
+                            else:
+                                # It's a media message, use copy with the caption
+                                await message.copy(destination, caption=caption)
+
                 if message_count == 0:
                     logging.info("No new messages found in the last 15 minutes for this chat.")
 
             except Exception as e:
                 logging.error(f"An error occurred while processing chat {chat_id}: {e}")
 
-    logging.info("\nDebug run finished cleanly. No messages were forwarded.")
+    logging.info("\nRun finished. Messages have been forwarded.")
 
 if __name__ == "__main__":
     asyncio.run(main())
